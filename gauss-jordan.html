@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metode Gauss-Jordan</title>
+
+<style>
+/* Reset & Font */
+*{
+  box-sizing:border-box;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  /* Background Pantai sesuai foto */
+  background:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+  background-size:cover;
+}
+
+/* CARD UTAMA (Glassmorphism) */
+.card{
+  width:90%;
+  max-width:950px;
+  padding:40px;
+  border-radius:12px;
+  background:rgba(0, 0, 0, 0.5); /* Efek gelap transparan */
+  backdrop-filter: blur(10px);
+  color:white;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* JUDUL */
+h2{
+  margin-top:0;
+  font-size:26px;
+  font-weight:bold;
+  margin-bottom:20px;
+}
+
+/* BUTTON GAYA FOTO */
+.btn-info {
+  background-color: #0084c7;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-calculate {
+  background-color: #0084c7;
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+.btn-info:hover, .btn-calculate:hover { background-color: #006da5; }
+
+/* INPUT STYLE (Putih Bersih) */
+.input-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  max-width: 320px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #333;
+}
+
+input::placeholder {
+  color: #aaa;
+  font-style: italic;
+}
+
+/* TABEL INPUT MATRIKS */
+table { margin-bottom: 15px; border-spacing: 5px; }
+td input { width: 70px; text-align: center; }
+.divider { padding: 0 10px; font-weight: bold; font-size: 20px; }
+
+/* AREA HASIL */
+.result-header {
+  margin-top: 35px;
+  font-weight: bold;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+pre {
+  background: rgba(0, 20, 40, 0.7); /* Biru gelap transparan */
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 15px;
+  min-height: 50px;
+  font-family: 'Courier New', Courier, monospace;
+  white-space: pre-wrap;
+  font-size: 14px;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #e0e0e0;
+}
+
+/* ================= POPUP ================= */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 100;
+}
+
+.popup {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 85%;
+  max-width: 700px;
+  background: #062c4a;
+  border-radius: 12px;
+  z-index: 101;
+  color: white;
+  padding: 25px;
+  border: 1px solid #0084c7;
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.close { cursor: pointer; color: #ff4d4d; font-size: 22px; }
+
+.box-formula {
+  background: #031f33;
+  padding: 12px;
+  border-radius: 8px;
+  font-family: monospace;
+  margin: 15px 0;
+  border-left: 4px solid #0084c7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Metode Gauss-Jordan</h2>
+
+  <button class="btn-info" onclick="openPopup()">📘 Penjelasan Metode</button>
+
+  <div class="input-group">
+    <label>Masukkan Matriks Augmented (3 Variabel):</label>
+    <table>
+      <tr>
+        <td><input id="a11" placeholder="a11"></td>
+        <td><input id="a12" placeholder="a12"></td>
+        <td><input id="a13" placeholder="a13"></td>
+        <td class="divider">|</td>
+        <td><input id="a14" placeholder="b1"></td>
+      </tr>
+      <tr>
+        <td><input id="a21" placeholder="a21"></td>
+        <td><input id="a22" placeholder="a22"></td>
+        <td><input id="a23" placeholder="a23"></td>
+        <td class="divider">|</td>
+        <td><input id="a24" placeholder="b2"></td>
+      </tr>
+      <tr>
+        <td><input id="a31" placeholder="a31"></td>
+        <td><input id="a32" placeholder="a32"></td>
+        <td><input id="a33" placeholder="a33"></td>
+        <td class="divider">|</td>
+        <td><input id="a34" placeholder="b3"></td>
+      </tr>
+    </table>
+  </div>
+
+  <button class="btn-calculate" onclick="gaussJordan()">Hitung</button>
+
+  <div class="result-header">🔍 Langkah Perhitungan:</div>
+  <pre id="output">Hasil perhitungan akan muncul di sini...</pre>
+</div>
+
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+<div class="popup" id="popup">
+  <div class="popup-header">
+    📘 Pengertian Metode Gauss-Jordan
+    <span class="close" onclick="closePopup()">✖</span>
+  </div>
+  <div class="popup-body">
+    <p>Metode Gauss-Jordan adalah teknik eliminasi matriks untuk menyelesaikan sistem persamaan linear dengan mengubah matriks augmentasi menjadi  <b>Bentuk Eselon Baris Tereduksi (RREF)</b>.</p>
+    
+    <div class="box-formula">
+      [ 1 0 0 | x ]<br>
+      [ 0 1 0 | y ]<br>
+      [ 0 0 1 | z ]
+    </div>
+
+    <b>Langkah-langkah Utama:</b>
+    <ul>
+      <li>Membuat elemen diagonal menjadi 1 (Pivot).</li>
+      <li>Mengeliminasi elemen lain pada kolom yang sama menjadi 0.</li>
+      <li>Mengulang proses untuk setiap kolom hingga membentuk matriks identitas di sisi kiri.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function openPopup(){
+  document.getElementById("overlay").style.display="block";
+  document.getElementById("popup").style.display="block";
+}
+
+function closePopup(){
+  document.getElementById("overlay").style.display="none";
+  document.getElementById("popup").style.display="none";
+}
+
+function gaussJordan(){
+  let M = [
+    [Number(a11.value), Number(a12.value), Number(a13.value), Number(a14.value)],
+    [Number(a21.value), Number(a22.value), Number(a23.value), Number(a24.value)],
+    [Number(a31.value), Number(a32.value), Number(a33.value), Number(a34.value)]
+  ];
+
+  // Validasi Input
+  if(M.flat().some(isNaN)) {
+    alert("Mohon isi semua kolom matriks dengan angka!");
+    return;
+  }
+
+  let langkah = "➡ Matriks Awal:\n" + printMatrix(M) + "\n\n";
+
+  for(let i=0; i<3; i++){
+    // Pivot selection & swap if zero
+    if(M[i][i] == 0){
+      for(let j=i+1; j<3; j++){
+        if(M[j][i] != 0){
+          [M[i], M[j]] = [M[j], M[i]];
+          langkah += `Tukar Baris ${i+1} dengan Baris ${j+1}\n` + printMatrix(M) + "\n\n";
+          break;
+        }
+      }
+    }
+
+    // Normalisasi Baris (Buat Pivot = 1)
+    let p = M[i][i];
+    if(p !== 0){
+      for(let k=0; k<4; k++) M[i][k] /= p;
+      langkah += `Normalisasi Baris ${i+1} (Pivot = 1):\n` + printMatrix(M) + "\n\n";
+    }
+
+    // Eliminasi Baris Lain
+    for(let j=0; j<3; j++){
+      if(j != i){
+        let f = M[j][i];
+        for(let k=0; k<4; k++) M[j][k] -= f * M[i][k];
+        langkah += `Eliminasi Baris ${j+1} menggunakan Baris ${i+1}:\n` + printMatrix(M) + "\n\n";
+      }
+    }
+  }
+
+  langkah += "✅ Matriks Akhir (RREF):\n" + printMatrix(M);
+  langkah += `\n\n✨ Solusi Akhir:\n x = ${M[0][3].toFixed(4)}\n y = ${M[1][3].toFixed(4)}\n z = ${M[2][3].toFixed(4)}`;
+
+  document.getElementById("output").textContent = langkah;
+}
+
+function printMatrix(M){
+  return M.map(r => "[ " + r.map(v => v.toFixed(3).padStart(8)).join(" ") + " ]").join("\n");
+}
+</script>
+
+</body>
+</html>

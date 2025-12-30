@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metode Euler (ODE)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+        }
+
+        /* CARD UTAMA */
+        .container {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        h2 { margin-top: 0; font-size: 24px; font-weight: bold; }
+
+        .btn-blue {
+            background-color: #0071bc;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-hitung {
+            background-color: #0071bc;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 14px; margin-bottom: 8px; }
+        
+        input {
+            width: 100%;
+            max-width: 300px;
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .langkah-header {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .result-box {
+            background: rgba(0, 20, 40, 0.7);
+            min-height: 45px;
+            border-radius: 8px;
+            margin-top: 10px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* ================= POPUP SYSTEM ================= */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 600px;
+            background: #062c4a;
+            border-radius: 12px;
+            z-index: 101;
+            padding: 25px;
+            border: 1px solid #0071bc;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .close-btn { cursor: pointer; color: #ff4d4d; font-size: 20px; font-weight: bold; }
+        
+        .formula-box {
+            background: #031f33;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 10px 0;
+            border-left: 4px solid #0071bc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Metode Euler (ODE)</h2>
+
+    <button class="btn-blue" onclick="openPopup()">📘 Penjelasan Metode</button>
+
+    <div class="input-group">
+        <label>Masukkan fungsi dy/dx (format JS):</label>
+        <input id="fungsi" placeholder="misal: x + y">
+    </div>
+
+    <div class="input-group" style="display: flex; gap: 10px;">
+        <div>
+            <label>x0:</label>
+            <input id="x0" placeholder="0" style="max-width: 80px;">
+        </div>
+        <div>
+            <label>y0:</label>
+            <input id="y0" placeholder="1" style="max-width: 80px;">
+        </div>
+        <div>
+            <label>h (step):</label>
+            <input id="h" placeholder="0.1" style="max-width: 80px;">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Estimasi nilai f di x (tujuan):</label>
+        <input id="xt" placeholder="misal: 1">
+    </div>
+
+    <button class="btn-hitung" onclick="hitungEuler()">Hitung</button>
+
+    <div class="langkah-header">🔍 Langkah Perhitungan:</div>
+    <div id="hasil" class="result-box">Hasil akan muncul di sini...</div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+<div class="popup" id="popup">
+    <div class="popup-header">
+        📘 Pengertian Metode Euler
+        <span class="close-btn" onclick="closePopup()">✖</span>
+    </div>
+    <div class="popup-body">
+        <p>Metode Euler merupakan teknik numerik orde pertama paling sederhana untuk menyelesaikan persamaan diferensial biasa (PDB) dengan nilai awal, menggunakan aproksimasi linier dari deret Taylor.</p>
+        <div class="formula-box">
+            y<sub>n+1</sub> = y<sub>n</sub> + h · f(x<sub>n</sub>, y<sub>n</sub>)
+        </div>
+        <b>Cara Kerja:</b>
+        <ol>
+            <li>Mulai dari titik awal (x0, y0).</li>
+            <li>Hitung kemiringan (gradien) menggunakan fungsi f(x,y).</li>
+            <li>Melangkah maju sebesar h untuk mendapatkan y berikutnya.</li>
+            <li>Ulangi hingga mencapai x tujuan.</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    function openPopup() {
+        document.getElementById("overlay").style.display = "block";
+        document.getElementById("popup").style.display = "block";
+    }
+
+    function closePopup() {
+        document.getElementById("overlay").style.display = "none";
+        document.getElementById("popup").style.display = "none";
+    }
+
+    function hitungEuler() {
+        let fStr = document.getElementById("fungsi").value;
+        let x = Number(document.getElementById("x0").value);
+        let y = Number(document.getElementById("y0").value);
+        let h = Number(document.getElementById("h").value);
+        let xt = Number(document.getElementById("xt").value);
+
+        if(!fStr || isNaN(x) || isNaN(y) || isNaN(h) || isNaN(xt)) {
+            alert("Harap isi semua input dengan benar!");
+            return;
+        }
+
+        let langkah = "Rumus: y(n+1) = y(n) + h * f(x, y)\n\n";
+        let iterasi = 0;
+
+        while(x < xt + (h/10)) {
+            try {
+                // Penggantian string aman untuk eval
+                let fx = eval(fStr.replace(/x/g, `(${x})`).replace(/y/g, `(${y})`));
+                
+                langkah += `Iterasi ${iterasi}: x=${x.toFixed(2)}, y=${y.toFixed(4)}\n`;
+                langkah += `f(${x.toFixed(2)}, ${y.toFixed(4)}) = ${fx.toFixed(4)}\n`;
+                
+                let y_next = y + (h * fx);
+                langkah += `y_next = ${y.toFixed(4)} + (${h} * ${fx.toFixed(4)}) = ${y_next.toFixed(4)}\n`;
+                langkah += `-----------------------------------\n`;
+
+                y = y_next;
+                x += h;
+                iterasi++;
+                if(iterasi > 100) break;
+            } catch (e) {
+                alert("Kesalahan penulisan fungsi!"); break;
+            }
+        }
+        document.getElementById("hasil").textContent = langkah + `\n✅ Hasil Akhir: y(${xt}) ≈ ${y.toFixed(6)}`;
+    }
+</script>
+
+</body>
+</html>

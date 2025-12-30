@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metode Interpolasi Polinom Newton</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 15px;
+            width: 95%;
+            max-width: 900px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        h2 { margin-top: 0; font-size: 24px; font-weight: bold; }
+
+        .btn-blue {
+            background-color: #0071bc;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-hitung {
+            background-color: #0071bc;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        label { display: block; font-size: 13px; margin-bottom: 5px; color: #ddd; }
+        
+        input {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input::placeholder { font-style: italic; color: #999; }
+
+        .langkah-header {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .result-box {
+            background: rgba(0, 20, 40, 0.7);
+            min-height: 45px;
+            border-radius: 8px;
+            margin-top: 10px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* MODAL POPUP */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 600px;
+            background: #012a4a;
+            border-radius: 12px;
+            z-index: 101;
+            padding: 25px;
+            border: 1px solid #0071bc;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .close-btn { cursor: pointer; color: #ff4d4d; font-size: 20px; }
+        pre { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Metode Interpolasi Polinom Newton</h2>
+
+    <button class="btn-blue" onclick="openPopup()">📘 Penjelasan Metode</button>
+
+    <div class="input-row">
+        <div class="input-field">
+            <label>Titik x0:</label>
+            <input id="x0" placeholder="misal: 1">
+        </div>
+        <div class="input-field">
+            <label>Nilai y0:</label>
+            <input id="y0" placeholder="misal: 2">
+        </div>
+    </div>
+
+    <div class="input-row">
+        <div class="input-field">
+            <label>Titik x1:</label>
+            <input id="x1" placeholder="misal: 2">
+        </div>
+        <div class="input-field">
+            <label>Nilai y1:</label>
+            <input id="y1" placeholder="misal: 8">
+        </div>
+    </div>
+
+    <div class="input-row">
+        <div class="input-field">
+            <label>Titik x2:</label>
+            <input id="x2" placeholder="misal: 3">
+        </div>
+        <div class="input-field">
+            <label>Nilai y2:</label>
+            <input id="y2" placeholder="misal: 18">
+        </div>
+    </div>
+
+    <div class="input-row">
+        <div class="input-field" style="max-width: 250px;">
+            <label>Hitung Nilai P(x) untuk x =</label>
+            <input id="xt" placeholder="misal: 2.5">
+        </div>
+    </div>
+
+    <button class="btn-hitung" onclick="hitungNewton()">Hitung</button>
+
+    <div class="langkah-header">🔍 Langkah Perhitungan:</div>
+    <div id="output" class="result-box">Hasil akan muncul di sini...</div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+<div class="popup" id="popup">
+    <div class="popup-header">
+        📘 Pengertian Interpolasi Polinom Newton
+        <span class="close-btn" onclick="closePopup()">✖</span>
+    </div>
+    <div class="popup-body">
+        <p>Metode numerik untuk memperkirakan nilai fungsi pada titik tertentu berdasarkan kumpulan titik data yang diketahui, menggunakan polinomial yang dibangun secara bertahap dengan basis beda terbagi.</p>
+        <h4>Rumus Polinom Newton:</h4>
+        <pre>P(x) = y0 + (x-x0)f[x0,x1] + (x-x0)(x-x1)f[x0,x1,x2]</pre>
+        <h4>Rumus Selisih Terbagi:</h4>
+        <pre>f[x0, x1] = (y1 - y0) / (x1 - x0)</pre>
+    </div>
+</div>
+
+<script>
+    function openPopup() {
+        document.getElementById("overlay").style.display = "block";
+        document.getElementById("popup").style.display = "block";
+    }
+
+    function closePopup() {
+        document.getElementById("overlay").style.display = "none";
+        document.getElementById("popup").style.display = "none";
+    }
+
+    function hitungNewton() {
+        // Mengambil input sesuai label baru
+        const x0 = Number(document.getElementById("x0").value);
+        const y0 = Number(document.getElementById("y0").value);
+        const x1 = Number(document.getElementById("x1").value);
+        const y1 = Number(document.getElementById("y1").value);
+        const x2 = Number(document.getElementById("x2").value);
+        const y2 = Number(document.getElementById("y2").value);
+        const xt = Number(document.getElementById("xt").value);
+
+        // Validasi
+        if(isNaN(x0) || isNaN(y0) || isNaN(x1) || isNaN(y1) || isNaN(xt)) {
+            alert("Harap masukkan angka yang valid!");
+            return;
+        }
+
+        // Perhitungan Selisih Terbagi Orde 1 (Sesuai Gambar Petunjuk)
+        let f01 = (y1 - y0) / (x1 - x0);
+        let f12 = (y2 - y1) / (x2 - x1);
+        
+        // Perhitungan Selisih Terbagi Orde 2
+        let f012 = (f12 - f01) / (x2 - x0);
+
+        // Substitusi Rumus (Sesuai Gambar Petunjuk)
+        // P(x) = y0 + (x - x0)f[x0,x1] + (x - x0)(x - x1)f[x0,x1,x2]
+        let suku1 = y0;
+        let suku2 = (xt - x0) * f01;
+        let suku3 = (xt - x0) * (xt - x1) * f012;
+        let hasil = suku1 + suku2 + suku3;
+
+        document.getElementById("output").textContent = 
+`➡ Rumus Polinom Newton:
+P(x) = y0 + (x - x0)f[x0,x1] + (x - x0)(x - x1)f[x0,x1,x2]
+
+➡ Tahap 1: Hitung Selisih Terbagi Orde 1
+f[x0,x1] = (y1 - y0) / (x1 - x0) 
+         = (${y1} - ${y0}) / (${x1} - ${x0}) = ${f01}
+
+f[x1,x2] = (y2 - y1) / (x2 - x1) 
+         = (${y2} - ${y1}) / (${x2} - ${x1}) = ${f12}
+
+➡ Tahap 2: Hitung Selisih Terbagi Orde 2
+f[x0,x1,x2] = (f[x1,x2] - f[x0,x1]) / (x2 - x0)
+            = (${f12} - ${f01}) / (${x2} - ${x0}) = ${f012}
+
+➡ Tahap 3: Substitusi Nilai x = ${xt}
+P(${xt}) = ${y0} + (${xt} - ${x0})(${f01}) + (${xt} - ${x0})(${xt} - ${x1})(${f012})
+P(${xt}) = ${y0} + (${(xt-x0).toFixed(2)})(${f01}) + (${(xt-x0).toFixed(2)})(${(xt-x1).toFixed(2)})(${f012})
+
+✅ Hasil Akhir:
+P(${xt}) = ${hasil.toFixed(4)}`;
+    }
+</script>
+
+</body>
+</html>
